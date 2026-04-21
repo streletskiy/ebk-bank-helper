@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+
+node_modules
+.svelte-kit
+build
+coverage
+data
+input
+upstream-ezbookkeeping
+__svelte_scaffold
+
+.git
+*.log

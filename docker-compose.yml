@@ -1,0 +1,16 @@
+services:
+  importer:
+    container_name: ebk-bank-helper
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
+    environment:
+      EBKIMPORT_DATA_DIR: /app/data
+      EBKIMPORT_DEFAULT_UTC_OFFSET: ${EBKIMPORT_DEFAULT_UTC_OFFSET:-180}
+      EBKIMPORT_HISTORY_DAYS: ${EBKIMPORT_HISTORY_DAYS:-1095}
+      ORIGIN: ${ORIGIN:-http://127.0.0.1:3000}
+      TZ: ${TZ:-Europe/Moscow}
+    volumes:
+      - ./data:/app/data
