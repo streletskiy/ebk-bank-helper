@@ -1,8 +1,10 @@
 import type { BankParser } from './interface.js';
 import { TBankParser } from './tbank.js';
+import { YandexBankParser } from './yandex.js';
 
 export const ALL_BANKS: BankParser[] = [
-	new TBankParser()
+	new TBankParser(),
+	new YandexBankParser()
 ];
 
 export function getBankParser(id: string): BankParser {

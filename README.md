@@ -16,6 +16,13 @@ A powerful, self-hosted utility designed to streamline the process of importing 
 - **Historical Analysis**: Tracks import history to prevent duplicates and maintain consistency.
 - **Responsive UI**: A modern, clean interface built with SvelteKit and Tailwind CSS.
 
+## Supported Statements
+
+| Bank | Supported formats | Notes |
+| :--- | :--- | :--- |
+| Т-Банк (Тинькофф) | CSV, XLSX, OFX | Основной табличный импорт для выгрузок Т-Банка. |
+| Яндекс Банк (Yandex Pay) | PDF | Импорт по PDF-выписке из Яндекс Банка. |
+
 ---
 
 ## Deployment

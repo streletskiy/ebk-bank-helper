@@ -1,5 +1,4 @@
 import type { BankTransaction } from '$lib/types.js';
-import type { AmountMode } from '../statement-parser.js';
 
 export interface BankParser {
 	id: string;
@@ -11,7 +10,6 @@ export interface BankParser {
 	tabularRowToTransaction(
 		rowIndex: number,
 		row: Record<string, string>,
-		amountMode: AmountMode,
 		defaultUtcOffsetMinutes: number,
 		sourceFormat: 'csv' | 'xlsx'
 	): BankTransaction;
@@ -24,4 +22,12 @@ export interface BankParser {
 		node: Record<string, unknown>,
 		defaultUtcOffsetMinutes: number
 	): BankTransaction;
+
+	/**
+	 * Optional hook for parsing PDF content.
+	 */
+	parsePdf?(
+		content: Buffer,
+		defaultUtcOffsetMinutes: number
+	): Promise<BankTransaction[]>;
 }

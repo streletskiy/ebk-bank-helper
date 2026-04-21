@@ -1,5 +1,4 @@
 import type { BankTransaction } from '$lib/types.js';
-import type { AmountMode } from '../statement-parser.js';
 import type { BankParser } from './interface.js';
 import {
 	localDateString,
@@ -18,7 +17,6 @@ export class TBankParser implements BankParser {
 	tabularRowToTransaction(
 		rowIndex: number,
 		row: Record<string, string>,
-		amountMode: AmountMode,
 		defaultUtcOffsetMinutes: number,
 		sourceFormat: 'csv' | 'xlsx'
 	): BankTransaction {
@@ -30,10 +28,7 @@ export class TBankParser implements BankParser {
 		const roundingCents = Math.abs(optionalCents(row['Округление на инвесткопилку']) ?? 0);
 		const cashbackCents = optionalCents(row['Кэшбэк']) ?? 0;
 
-		const amountCents =
-			amountMode === 'rounded' && roundedAmountCents !== null
-				? roundedAmountCents
-				: (paymentAmountCents ?? operationAmountCents);
+		const amountCents = paymentAmountCents ?? operationAmountCents;
 
 		if (amountCents === null || amountCents === undefined) {
 			throw new Error(`Row ${rowIndex}: amount is empty.`);

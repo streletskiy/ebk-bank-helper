@@ -17,11 +17,8 @@ import {
 	stringValue
 } from './banks/utils.js';
 
-export type AmountMode = 'payment' | 'rounded';
-
 export type ParsedStatement = {
-	sourceFormat: 'csv' | 'xlsx' | 'ofx';
-	amountMode: AmountMode;
+	sourceFormat: 'csv' | 'xlsx' | 'ofx' | 'pdf';
 	rows: BankTransaction[];
 	formatSummary: Record<string, unknown>;
 };
@@ -29,11 +26,9 @@ export type ParsedStatement = {
 export async function parseStatementFile(
 	filename: string,
 	content: Buffer,
-	amountMode: string,
 	defaultUtcOffsetMinutes: number,
 	bankId: string
 ): Promise<ParsedStatement> {
-	const normalizedAmountMode: AmountMode = amountMode === 'rounded' ? 'rounded' : 'payment';
 	const suffix = filename.toLowerCase().split('.').pop() || '';
 	const parser = getBankParser(bankId);
 
@@ -42,20 +37,25 @@ export async function parseStatementFile(
 
 	if (suffix === 'csv') {
 		sourceFormat = 'csv';
-		rows = parseCsv(content, normalizedAmountMode, defaultUtcOffsetMinutes, parser);
+		rows = parseCsv(content, defaultUtcOffsetMinutes, parser);
 	} else if (suffix === 'xlsx' || suffix === 'xlsm') {
 		sourceFormat = 'xlsx';
-		rows = await parseXlsx(content, normalizedAmountMode, defaultUtcOffsetMinutes, parser);
+		rows = await parseXlsx(content, defaultUtcOffsetMinutes, parser);
 	} else if (suffix === 'ofx') {
 		sourceFormat = 'ofx';
 		rows = parseOfx(content, defaultUtcOffsetMinutes, parser);
+	} else if (suffix === 'pdf') {
+		sourceFormat = 'pdf';
+		if (!parser.parsePdf) {
+			throw new Error(`Bank ${parser.name} does not support PDF statements.`);
+		}
+		rows = await parser.parsePdf(content, defaultUtcOffsetMinutes);
 	} else {
 		throw new Error(`Unsupported file type: .${suffix}`);
 	}
 
 	return {
 		sourceFormat,
-		amountMode: normalizedAmountMode,
 		rows,
 		formatSummary: buildFormatSummary(sourceFormat, rows)
 	};
@@ -67,7 +67,6 @@ export function transactionTypeForAmount(amountCents: number): number {
 
 function parseCsv(
 	content: Buffer,
-	amountMode: AmountMode,
 	defaultUtcOffsetMinutes: number,
 	bankParser: ReturnType<typeof getBankParser>
 ): BankTransaction[] {
@@ -83,20 +82,11 @@ function parseCsv(
 
 	return records
 		.filter((row) => Object.values(row).some((value) => String(value || '').trim()))
-		.map((row, index) =>
-			bankParser.tabularRowToTransaction(
-				index + 1,
-				row,
-				amountMode,
-				defaultUtcOffsetMinutes,
-				'csv'
-			)
-		);
+		.map((row, index) => bankParser.tabularRowToTransaction(index + 1, row, defaultUtcOffsetMinutes, 'csv'));
 }
 
 async function parseXlsx(
 	content: Buffer,
-	amountMode: AmountMode,
 	defaultUtcOffsetMinutes: number,
 	bankParser: ReturnType<typeof getBankParser>
 ): Promise<BankTransaction[]> {
@@ -124,15 +114,7 @@ async function parseXlsx(
 			if (header) record[header] = cellToText(row.getCell(index).value);
 		}
 		if (!Object.values(record).some((value) => value.trim())) continue;
-		rows.push(
-			bankParser.tabularRowToTransaction(
-				rows.length + 1,
-				record,
-				amountMode,
-				defaultUtcOffsetMinutes,
-				'xlsx'
-			)
-		);
+		rows.push(bankParser.tabularRowToTransaction(rows.length + 1, record, defaultUtcOffsetMinutes, 'xlsx'));
 	}
 
 	return rows;
@@ -273,6 +255,8 @@ export function formatEvaluation(parsed: ParsedStatement): AnalyzeResponse['form
 	const recommendation =
 		parsed.sourceFormat === 'ofx'
 			? 'OFX можно использовать как fallback, но в этой выгрузке он теряет карту, MCC, cashback и округления.'
+			: parsed.sourceFormat === 'pdf'
+			? 'PDF выписка успешно проанализирована.'
 			: 'CSV/XLSX лучше подходят для этой выгрузки: есть карта, MCC, банковская категория, cashback и округления.';
 
 	return { ...parsed.formatSummary, recommendation };

@@ -59,16 +59,9 @@ export class ImportService {
 		filename: string,
 		content: Buffer,
 		defaultAccountId: string,
-		amountMode: string,
 		bankId: string
 	) {
-		const parsed = await parseStatementFile(
-			filename,
-			content,
-			amountMode,
-			this.settings.defaultUtcOffsetMinutes,
-			bankId
-		);
+		const parsed = await parseStatementFile(filename, content, this.settings.defaultUtcOffsetMinutes, bankId);
 		const [accounts, categories, existingForRange, history] = await Promise.all([
 			this.client.accounts(),
 			this.client.categories(),
@@ -97,7 +90,6 @@ export class ImportService {
 				duplicates: transactions.filter((row) => row.duplicate).length,
 				suggested: transactions.filter((row) => row.categoryId).length,
 				roundingRows: Number(parsed.formatSummary.roundingRows || 0),
-				amountMode: parsed.amountMode,
 				sourceFormat: parsed.sourceFormat
 			},
 			formatEvaluation: formatEvaluation(parsed),

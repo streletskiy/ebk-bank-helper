@@ -12,16 +12,14 @@ export function findDuplicateMatches(
 	bankTransaction: BankTransaction,
 	existingTransactions: RawTransaction[]
 ): DuplicateMatch[] {
-	const targetDates = new Set(
-		[bankTransaction.localDate, bankTransaction.paymentDate].filter(Boolean)
-	);
+	const targetDate = bankTransaction.localDate || bankTransaction.paymentDate;
 	const targetAbsAmount = Math.abs(bankTransaction.amountCents);
 	const targetSignedAmount = bankTransaction.amountCents;
 	const matches: DuplicateMatch[] = [];
 
 	for (const existing of existingTransactions) {
 		const existingDate = existingLocalDate(existing);
-		if (!targetDates.has(existingDate)) continue;
+		if (existingDate !== targetDate) continue;
 
 		const type = Number(existing.type || 0);
 		const sourceAmount = Math.abs(Number(existing.sourceAmount || 0));
@@ -40,7 +38,8 @@ export function findDuplicateMatches(
 			date: existingDate,
 			type,
 			amountCents: existingSignedAmount(existing),
-			category: existing.category?.name || existing.category?.path || '',
+			categoryId: String(existing.categoryId || '') || undefined,
+			category: existing.category?.path || existing.category?.name || '',
 			comment: String(existing.comment || '')
 		});
 	}

@@ -39,7 +39,7 @@ export type BankTransaction = {
 	importId: string;
 	importFingerprint: string;
 	rowIndex: number;
-	sourceFormat: 'csv' | 'xlsx' | 'ofx';
+	sourceFormat: 'csv' | 'xlsx' | 'ofx' | 'pdf';
 	occurredAtMs: number;
 	utcOffsetMinutes: number;
 	localDate: string;
@@ -66,6 +66,7 @@ export type DuplicateMatch = {
 	date: string;
 	type: number;
 	amountCents: number;
+	categoryId?: string;
 	category: string;
 	comment: string;
 };
@@ -113,7 +114,6 @@ export type AnalyzeResponse = {
 		duplicates: number;
 		suggested: number;
 		roundingRows: number;
-		amountMode: string;
 		sourceFormat: string;
 	};
 	formatEvaluation: Record<string, unknown>;
