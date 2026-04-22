@@ -5,7 +5,8 @@ import {
 	TRANSACTION_TYPE_EXPENSE,
 	TRANSACTION_TYPE_INCOME,
 	type BankTransaction,
-	type AnalyzeResponse
+	type FormatEvaluation,
+	type StatementSourceFormat
 } from '$lib/types.js';
 import { formatCents } from '$lib/utils.js';
 import { getBankParser } from './banks/index.js';
@@ -18,9 +19,9 @@ import {
 } from './banks/utils.js';
 
 export type ParsedStatement = {
-	sourceFormat: 'csv' | 'xlsx' | 'ofx' | 'pdf';
+	sourceFormat: StatementSourceFormat;
 	rows: BankTransaction[];
-	formatSummary: Record<string, unknown>;
+	formatSummary: Omit<FormatEvaluation, 'recommendation'>;
 };
 
 export async function parseStatementFile(
@@ -165,7 +166,6 @@ function parseOfx(
 			bankCategory,
 			mcc: '',
 			card: '',
-			status: '',
 			currency,
 			amountCents,
 			operationAmountCents: amountCents,
@@ -251,7 +251,7 @@ function collectNodes(source: unknown, key: string): unknown[] {
 	return [...directMatches, ...childMatches];
 }
 
-export function formatEvaluation(parsed: ParsedStatement): AnalyzeResponse['formatEvaluation'] {
+export function formatEvaluation(parsed: ParsedStatement): FormatEvaluation {
 	const recommendation =
 		parsed.sourceFormat === 'ofx'
 			? 'OFX можно использовать как fallback, но в этой выгрузке он теряет карту, MCC, cashback и округления.'

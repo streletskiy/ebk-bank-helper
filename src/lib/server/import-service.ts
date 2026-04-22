@@ -71,7 +71,7 @@ export class ImportService {
 
 		const fallbackAccountId = defaultAccountId || firstUsableAccountId(accounts);
 		const transactions = parsed.rows.map((tx) =>
-			this.buildUiRow(tx, accounts, categories, history, existingForRange, fallbackAccountId)
+			this.buildUiRow(tx, categories, history, existingForRange, fallbackAccountId)
 		);
 		const sessionId = randomUUID();
 
@@ -255,7 +255,6 @@ export class ImportService {
 
 	private buildUiRow(
 		tx: BankTransaction,
-		accounts: AccountInfo[],
 		categories: CategoryInfo[],
 		history: RawTransaction[],
 		existingForRange: RawTransaction[],
@@ -276,15 +275,12 @@ export class ImportService {
 			bankCategory: tx.bankCategory,
 			mcc: tx.mcc,
 			card: tx.card,
-			status: tx.status,
 			currency: tx.currency,
 			amountCents: tx.amountCents,
 			amountText: formatCents(tx.amountCents),
-			operationAmountText: tx.operationAmountCents === null ? '' : formatCents(tx.operationAmountCents),
 			paymentAmountText: tx.paymentAmountCents === null ? '' : formatCents(tx.paymentAmountCents),
 			roundedAmountText: tx.roundedAmountCents === null ? '' : formatCents(tx.roundedAmountCents),
 			roundingText: tx.roundingCents ? formatCents(tx.roundingCents) : '',
-			cashbackText: tx.cashbackCents ? formatCents(tx.cashbackCents) : '',
 			inferredType: type,
 			type,
 			sourceAccountId,
@@ -297,8 +293,7 @@ export class ImportService {
 			alreadyImported: Boolean(importedRecord),
 			importedTransactionId: importedRecord?.transactionId || '',
 			importedAt: importedRecord?.importedAt || '',
-			selected: duplicates.length === 0 && !importedRecord,
-			comment: buildComment(tx)
+			selected: duplicates.length === 0 && !importedRecord
 		};
 	}
 

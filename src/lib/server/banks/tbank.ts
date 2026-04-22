@@ -73,7 +73,6 @@ export class TBankParser implements BankParser {
 			bankCategory,
 			mcc,
 			card,
-			status: stringValue(row['Статус']),
 			currency,
 			amountCents,
 			operationAmountCents,

@@ -135,7 +135,6 @@ function parseYandexPdfText(text: string, defaultUtcOffsetMinutes: number): Bank
 			bankCategory: '',
 			mcc: '',
 			card,
-			status: '',
 			currency: 'RUB',
 			amountCents,
 			operationAmountCents,

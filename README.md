@@ -1,46 +1,45 @@
 # ezBookkeeping bank helper
 
-A powerful, self-hosted utility designed to streamline the process of importing and matching bank statements with **ezbookkeeping** (https://github.com/mayswind/ezbookkeeping). This tool provides an intelligent interface for parsing financial data, managing transaction history, and ensuring your personal ledgers remain accurate with minimal manual effort.
+A self-hosted utility for importing bank statements into **ezBookkeeping** and matching them against existing transactions. It helps parse financial data, manage import history, and keep personal ledgers accurate with less manual work.
 
-[![Self-Hosted](https://img.shields.io/badge/Self--Hosted-Ready-blue.svg)](#deployment)
-[![Docker Support](https://img.shields.io/badge/Docker-Supported-cyan.svg)](#docker-deployment)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[Repository](https://github.com/streletskiy/ebk-bank-helper)
 
 ---
 
 ## Features
 
-- **Automated Parsing**: Intelligently extracts transaction data from bank statements.
-- **Smart Matching**: Sophisticated logic to link imported transactions with existing ledger entries.
-- **ezbookkeeping Integration**: Seamlessly communicates with your ezbookkeeping instance via API.
-- **Historical Analysis**: Tracks import history to prevent duplicates and maintain consistency.
-- **Responsive UI**: A modern, clean interface built with SvelteKit and Tailwind CSS.
+- **Automated parsing**: Extracts transaction data from bank statements.
+- **Smart matching**: Links imported transactions with existing ledger entries.
+- **ezBookkeeping integration**: Talks to your ezBookkeeping instance through its API.
+- **Import history**: Tracks previously imported statements to prevent duplicates.
+- **Reference data refresh**: Reloads accounts, categories, banks, and version metadata from ezBookkeeping without reloading the page.
+- **Responsive UI**: Built with SvelteKit and Tailwind CSS.
 
 ## Supported Statements
 
 | Bank | Supported formats | Notes |
 | :--- | :--- | :--- |
-| Т-Банк (Тинькофф) | CSV, XLSX, OFX | Основной табличный импорт для выгрузок Т-Банка. |
-| Яндекс Банк (Yandex Pay) | PDF | Импорт по PDF-выписке из Яндекс Банка. |
+| T-Bank (Tinkoff) | CSV, XLSX, OFX | Primary tabular import for T-Bank exports. |
+| Yandex Bank (Yandex Pay) | PDF | PDF statement import for Yandex Bank exports. |
 
 ---
 
 ## Deployment
 
-The recommended way to host this application is using **Docker Compose**.
+The recommended way to run this application is with **Docker Compose**.
 
 ### 1. Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/) installed.
-- An active [ezbookkeeping](https://github.com/mayswind/ezbookkeeping) instance.
+- An active [ezBookkeeping](https://github.com/mayswind/ezbookkeeping) instance.
 
 ### 2. Setup
 
 Clone the repository and prepare your environment:
 
 ```bash
-git clone https://github.com/yourusername/money.git
-cd money
+git clone https://github.com/streletskiy/ebk-bank-helper.git
+cd ebk-bank-helper
 cp .env.example .env
 ```
 
@@ -50,21 +49,21 @@ Edit the `.env` file to match your setup. The core variables are:
 
 | Variable | Description | Default |
 | :--- | :--- | :--- |
-| `EBKTOOL_SERVER_BASEURL` | The URL of your ezbookkeeping instance | - |
-| `EBKTOOL_LOGIN_NAME` | Your ezbookkeeping username | - |
-| `EBKTOOL_PASSWORD` | Your ezbookkeeping password | - |
+| `EBKTOOL_SERVER_BASEURL` | The URL of your ezBookkeeping instance | - |
+| `EBKTOOL_LOGIN_NAME` | Your ezBookkeeping username | - |
+| `EBKTOOL_PASSWORD` | Your ezBookkeeping password | - |
 | `ORIGIN` | The public URL where this helper will be hosted | `http://localhost:3000` |
 | `EBKIMPORT_DATA_DIR` | Local path for persistent data storage | `./data` |
 
 ### 4. Docker Deployment
 
-Launch the application using Docker Compose:
+Launch the application with Docker Compose:
 
 ```bash
 docker-compose up -d --build
 ```
 
-The application will be available at `http://localhost:3000` (or your configured `ORIGIN`).
+The application will be available at `http://localhost:3000` or at your configured `ORIGIN`.
 
 ---
 
@@ -72,16 +71,16 @@ The application will be available at `http://localhost:3000` (or your configured
 
 | Environment Variable | Description |
 | :--- | :--- |
-| `EBKTOOL_ACCEPT_LANGUAGE` | Language header for API requests (e.g., `en`, `ru`) |
-| `EBKIMPORT_DEFAULT_UTC_OFFSET` | Default UTC offset in minutes (e.g., `180` for +3) |
+| `EBKTOOL_ACCEPT_LANGUAGE` | Language header for API requests, for example `en` or `ru` |
+| `EBKIMPORT_DEFAULT_UTC_OFFSET` | Default UTC offset in minutes, for example `180` for `+3` |
 | `EBKIMPORT_HISTORY_DAYS` | Number of days to look back for duplicate detection |
-| `TZ` | Container timezone (e.g., `Europe/London`) |
+| `TZ` | Container timezone, for example `Europe/London` |
 
 ---
 
 ## Development
 
-If you wish to run the project locally for development:
+If you want to run the project locally for development:
 
 1. Install dependencies: `npm install`
 2. Start the dev server: `npm run dev`
@@ -91,13 +90,15 @@ If you wish to run the project locally for development:
 
 ## Security
 
-Since this tool handles sensitive financial credentials:
-- Always host behind a reverse proxy (like Nginx or Traefik) with **HTTPS**.
-- Ensure your `.env` file is never committed to version control.
-- Regularly update your Docker images to include security patches.
+This application has no authentication or authorization. Run it only on localhost or inside a private, trusted network, and do not expose it to the public internet.
+
+Because the app handles financial credentials, also make sure:
+
+- Your `.env` file is never committed to version control.
+- Docker images are updated regularly to pick up security fixes.
 
 ---
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License. See `LICENSE` for details.

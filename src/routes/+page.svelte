@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import UploadIcon from '@lucide/svelte/icons/upload';
 	import SendIcon from '@lucide/svelte/icons/send';
 	import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
@@ -20,6 +21,7 @@
 	import * as Tooltip from '$lib/components/ui/tooltip';
 	import Dialog from '$lib/components/ui/dialog/dialog.svelte';
 	import { Textarea } from '$lib/components/ui/textarea';
+	import AnalysisSummary from '$lib/components/analysis-summary.svelte';
 	import {
 		CATEGORY_TYPE_BY_TRANSACTION_TYPE,
 		TRANSACTION_TYPE_INCOME,
@@ -65,11 +67,22 @@
 	const selectedCount = $derived(rows.filter((row) => row.selected).length);
 	const duplicateCount = $derived(rows.filter((row) => row.duplicate).length);
 	const alreadyImportedCount = $derived(rows.filter((row) => row.alreadyImported).length);
+	const reviewCount = $derived(
+		rows.filter((row) => !row.alreadyImported && !row.duplicate && !row.categoryId).length
+	);
 	const missingCount = $derived(rows.filter((row) => row.selected && hasMissingRequiredFields(row)).length);
+	const readyCount = $derived(
+		rows.filter(
+			(row) =>
+				row.selected &&
+				!hasMissingRequiredFields(row) &&
+				(!row.duplicate || allowDuplicates)
+		).length
+	);
 	const groupedRows = $derived(groupRows(rows));
 
-	onMount(async () => {
-		await loadBootstrap();
+	onMount(() => {
+		void loadBootstrap();
 	});
 
 	async function loadBootstrap() {
@@ -77,8 +90,9 @@
 		try {
 			const response = await fetch('/api/bootstrap');
 			const data = await readJson<Bootstrap>(response);
+			const nextDefaultAccountId = data.accounts.find((account) => account.usable)?.id || '';
 			bootstrap = data;
-			defaultAccountId ||= usableAccounts[0]?.id || '';
+			defaultAccountId ||= nextDefaultAccountId;
 		} catch (fetchError) {
 			error = message(fetchError);
 		}
@@ -319,8 +333,13 @@
 		return match.category || '—';
 	}
 
-	const accountLabel = $derived((id: string) => usableAccounts.find(a => a.id === id)?.path || 'Счет');
-	const categoryLabel = $derived((id: string) => usableCategories.find(c => c.id === id)?.path || 'Категория');
+	function accountLabel(id: string) {
+		return usableAccounts.find((account) => account.id === id)?.path || 'Счет';
+	}
+
+	function categoryLabel(id: string) {
+		return usableCategories.find((category) => category.id === id)?.path || 'Категория';
+	}
 </script>
 
 <svelte:head>
@@ -344,10 +363,29 @@
 					</p>
 				</div>
 			</div>
-			<Button variant="outline" size="sm" onclick={loadBootstrap}>
-				<RefreshCwIcon class="size-4" />
-				Обновить справочники
-			</Button>
+			<div class="flex flex-wrap items-center gap-2">
+				<Button
+					href="https://github.com/streletskiy/ebk-bank-helper"
+					variant="outline"
+					size="sm"
+					target="_blank"
+					rel="noreferrer"
+				>
+					<ExternalLinkIcon class="size-4" />
+					GitHub
+				</Button>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						<Button variant="outline" size="sm" onclick={loadBootstrap}>
+							<RefreshCwIcon class="size-4" />
+							Обновить справочники
+						</Button>
+					</Tooltip.Trigger>
+					<Tooltip.Content side="bottom">
+						Перечитывает счета, категории, банки и версию из ezBookkeeping.
+					</Tooltip.Content>
+				</Tooltip.Root>
+			</div>
 		</header>
 
 		{#if error}
@@ -417,40 +455,25 @@
 				</Card.Content>
 			</Card.Root>
 
-			<Card.Root>
-				<Card.Header>
-					<Card.Title>Сводка</Card.Title>
-					<Card.Description>{analysis?.filename || 'Файл еще не разобран'}</Card.Description>
-				</Card.Header>
-				<Card.Content class="grid gap-3 md:grid-cols-4">
-					<div class="rounded-lg border bg-background px-3 py-2">
-						<div class="text-xs text-muted-foreground">Строк</div>
-						<div class="text-xl font-semibold">{analysis?.summary.total ?? 0}</div>
-					</div>
-					<div class="rounded-lg border bg-background px-3 py-2">
-						<div class="text-xs text-muted-foreground">Выбрано</div>
-						<div class="text-xl font-semibold">{selectedCount}</div>
-					</div>
-					<div class="rounded-lg border bg-background px-3 py-2">
-						<div class="text-xs text-muted-foreground">Уже импортировано</div>
-						<div class="text-xl font-semibold">{alreadyImportedCount}</div>
-					</div>
-				</Card.Content>
-			</Card.Root>
+			<AnalysisSummary
+				analysis={analysis}
+				{selectedCount}
+				readyCount={readyCount}
+				reviewCount={reviewCount}
+				{duplicateCount}
+				alreadyImportedCount={alreadyImportedCount}
+				{missingCount}
+			/>
 		</section>
 
 		{#if analysis}
 			<section class="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2">
 				<div class="flex flex-wrap gap-2">
-					<Badge variant="secondary">{analysis.summary.sourceFormat.toUpperCase()}</Badge>
 					<Badge variant={missingCount ? 'destructive' : 'outline'}>
 						{missingCount ? `${missingCount} без счета/категории` : 'Готово к проверке'}
 					</Badge>
 					{#if duplicateCount}
 						<Badge variant="secondary">{duplicateCount} дублей в ezBookkeeping</Badge>
-					{/if}
-					{#if analysis.formatEvaluation.recommendation}
-						<span class="text-sm text-muted-foreground">{analysis.formatEvaluation.recommendation}</span>
 					{/if}
 				</div>
 				<div class="flex flex-wrap items-center gap-2">

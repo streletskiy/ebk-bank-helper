@@ -2,6 +2,21 @@ export const TRANSACTION_TYPE_INCOME = 2;
 export const TRANSACTION_TYPE_EXPENSE = 3;
 export const TRANSACTION_TYPE_TRANSFER = 4;
 
+export type StatementSourceFormat = 'csv' | 'xlsx' | 'ofx' | 'pdf';
+
+export type FormatEvaluation = {
+	sourceFormat: StatementSourceFormat;
+	rows: number;
+	cards: string[];
+	bankCategories: string[];
+	mccRows: number;
+	roundingRows: number;
+	hasCardColumn: boolean;
+	hasMccColumn: boolean;
+	hasRoundingColumn: boolean;
+	recommendation: string;
+};
+
 export const CATEGORY_TYPE_BY_TRANSACTION_TYPE: Record<number, number> = {
 	[TRANSACTION_TYPE_INCOME]: 1,
 	[TRANSACTION_TYPE_EXPENSE]: 2,
@@ -39,7 +54,7 @@ export type BankTransaction = {
 	importId: string;
 	importFingerprint: string;
 	rowIndex: number;
-	sourceFormat: 'csv' | 'xlsx' | 'ofx' | 'pdf';
+	sourceFormat: StatementSourceFormat;
 	occurredAtMs: number;
 	utcOffsetMinutes: number;
 	localDate: string;
@@ -49,7 +64,6 @@ export type BankTransaction = {
 	bankCategory: string;
 	mcc: string;
 	card: string;
-	status: string;
 	currency: string;
 	amountCents: number;
 	operationAmountCents: number | null;
@@ -80,15 +94,12 @@ export type AnalysisRow = {
 	bankCategory: string;
 	mcc: string;
 	card: string;
-	status: string;
 	currency: string;
 	amountCents: number;
 	amountText: string;
-	operationAmountText: string;
 	paymentAmountText: string;
 	roundedAmountText: string;
 	roundingText: string;
-	cashbackText: string;
 	inferredType: number;
 	type: number;
 	sourceAccountId: string;
@@ -102,7 +113,6 @@ export type AnalysisRow = {
 	importedTransactionId: string;
 	importedAt: string;
 	selected: boolean;
-	comment: string;
 };
 
 export type AnalyzeResponse = {
@@ -114,9 +124,9 @@ export type AnalyzeResponse = {
 		duplicates: number;
 		suggested: number;
 		roundingRows: number;
-		sourceFormat: string;
+		sourceFormat: StatementSourceFormat;
 	};
-	formatEvaluation: Record<string, unknown>;
+	formatEvaluation: FormatEvaluation;
 	accounts: AccountInfo[];
 	categories: CategoryInfo[];
 	transactions: AnalysisRow[];
